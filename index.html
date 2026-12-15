@@ -11,36 +11,34 @@
     <!-- 这是送给朋友的东西，不想被搜索引擎收录：有网址的人才打得开 -->
     <meta name="robots" content="noindex, nofollow" />
     <title>雾凇黄山</title>
-    <script type="module" crossorigin src="./assets/index-Drb5AS-0.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-B5Q-eCqv.css">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%233d6c9e'/%3E%3Cpath d='M12 46 27 22l9 13 6-8 10 19Z' fill='%23fff'/%3E%3C/svg%3E" />
+    <script type="module" crossorigin src="./assets/index-BblzJTIV.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-ZxB35cYQ.css">
   </head>
   <body>
     <script>
-      // 触屏设备一打开就用触屏的提示和按钮，不等山路搭好。
-      // （原先要等后面的程序读完才换，加载的那几秒，平板上看到的是"W A S D、鼠标"这些电脑的提示。
-      //   读完以后由 controls.js 接着管：碰过屏幕就是触屏，动了鼠标就换回电脑的）
+      // 第一帧就使用触屏布局，之后由 controls.js 根据实际输入设备切换。
       if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');
     </script>
-    <canvas id="scene"></canvas>
+    <canvas id="scene" tabindex="-1" aria-label="黄山雪景，拖动环顾四周"></canvas>
     <div id="vignette"></div>
 
     <div id="next-stop"></div>
-    <div id="desktop-hint"></div>
 
     <div id="stick-zone">
       <div id="stick-base"><div id="stick-knob"></div></div>
     </div>
-    <div id="walk-btn" role="button" aria-label="沿路前行">
-      <span>沿路<br />前行</span>
-    </div>
+    <button id="walk-btn" type="button" aria-pressed="false" title="沿路前行（空格）">
+      <i data-symbol="Footprints"></i><span>沿路前行</span>
+    </button>
 
     <div id="tools">
-      <button id="weather-btn" type="button"><small>天气</small><b id="weather-name">晴朗</b></button>
-      <button id="sound-btn" type="button"><small>声音</small><b id="sound-state">开</b></button>
+      <button id="weather-btn" type="button" title="切换天气（T）"><i data-symbol="CloudSun"></i><b id="weather-name">晴朗</b></button>
+      <button id="sound-btn" type="button" title="声音与画质" aria-expanded="false" aria-controls="sound-panel"><i data-symbol="SlidersHorizontal"></i><b>设置</b><span id="sound-state" hidden></span></button>
       <!-- 只有手机上才有：屏幕小，「天气」「声音」平时收在这个「⋯」里，点一下才展开（见 style.css 最后几段） -->
-      <button id="more-btn" type="button" aria-label="更多"><b>⋯</b></button>
-      <button id="journal-btn" type="button">手账<span id="journal-count"></span></button>
-      <button id="photo-btn" type="button">拍照</button>
+      <button id="more-btn" type="button" aria-label="更多" aria-expanded="false"><i data-symbol="Ellipsis"></i></button>
+      <button id="journal-btn" type="button" title="游览手账（J）"><i data-symbol="BookOpen"></i>手账<span id="journal-count"></span></button>
+      <button id="photo-btn" type="button" title="拍照（P）"><i data-symbol="Camera"></i>拍照</button>
     </div>
     <div id="sound-panel" class="hidden">
       <div class="line">
@@ -60,81 +58,133 @@
         </div>
       </div>
       <p id="step-now"></p>
+      <div class="line">
+        <span>画质</span>
+        <div class="chips">
+          <button type="button" data-quality="auto">自动</button>
+          <button type="button" data-quality="high">精细</button>
+          <button type="button" data-quality="balanced">均衡</button>
+          <button type="button" data-quality="eco">省电</button>
+        </div>
+      </div>
     </div>
-    <button id="stamp-btn" type="button" hidden>盖章</button>
-    <!-- 走到景点介绍牌跟前才出现：上面一行小字是哪一处，点一下摊开那张介绍（见 src/boards.js）。要写在「盖章」后面，样式里靠这个先后来排位置 -->
-    <button id="read-btn" type="button" hidden><small id="read-name"></small><b>介绍</b></button>
-    <div id="toast"></div>
+    <div id="actions">
+      <button id="stamp-btn" type="button" hidden>盖章</button>
+      <button id="read-btn" type="button" hidden><small id="read-name"></small><b>介绍</b></button>
+      <button id="cycle-btn" type="button" hidden title="切换附近的人和物（Q）" aria-label="切换附近的人和物"><i data-symbol="ArrowLeftRight"></i></button>
+    </div>
+    <div id="finder" hidden>
+      <div class="finder-row">
+        <button id="finder-exit" type="button" title="返回山路（Esc）"><i data-symbol="X"></i><span>返回</span></button>
+        <button id="vista" type="button"><i data-symbol="Scan"></i><span></span></button>
+        <button id="clean" type="button" title="只看风景" aria-label="只看风景"><i data-symbol="Eye"></i></button>
+      </div>
+      <button id="moon" type="button" hidden aria-pressed="false"><i data-symbol="Moon"></i><span>看月夜</span></button>
+      <div id="filters" aria-label="照片色调">
+        <button type="button" data-filter="natural" aria-pressed="true">原色</button>
+        <button type="button" data-filter="cool">霜蓝</button>
+        <button type="button" data-filter="warm">暖阳</button>
+        <button type="button" data-filter="film">胶片</button>
+      </div>
+      <button id="shutter" type="button" title="拍下这一刻（P）" aria-label="拍下这一刻"><i data-symbol="Camera"></i></button>
+    </div>
+    <div id="toast" role="status"></div>
     <div id="meter" hidden></div>
     <div id="flash"></div>
 
-    <div id="journal" class="sheet hidden">
+    <div id="journal" class="sheet hidden" role="dialog" aria-modal="true" aria-label="黄山游览手账">
       <div class="page">
         <h2>黄山游览手账</h2>
-        <div id="seals"></div>
-        <div id="album" hidden></div>
+        <div class="entries">
+          <div id="seals"></div>
+          <div id="memories"></div>
+          <div id="album" hidden></div>
+        </div>
         <p id="journal-note"></p>
         <div class="row">
+          <button id="letter-open" type="button" hidden><i data-symbol="Mail"></i>一封信</button>
           <button id="postcard-open" type="button" class="primary" hidden>看明信片</button>
+          <button id="scroll-open" type="button" hidden><i data-symbol="Images"></i>手账长图</button>
           <button id="journal-close" type="button">合上</button>
         </div>
       </div>
     </div>
 
-    <div id="board-card" class="sheet hidden">
+    <div id="board-card" class="sheet hidden" role="dialog" aria-modal="true" aria-labelledby="board-title">
       <div class="page note">
         <!-- 疯狗小队在这块牌子上的那只狗，贴在纸的右上角；下面 board-quip 是它插的一句嘴（见 src/cast.js 的 BOARD_NOTES） -->
         <img id="board-dog" alt="" draggable="false" hidden />
+        <canvas id="letter-plum" width="440" height="240" aria-hidden="true" hidden></canvas>
         <p class="kicker">景点介绍</p>
         <h2 id="board-title"></h2>
         <p id="board-sub"></p>
         <div id="board-text"></div>
         <p id="board-quip" hidden></p>
         <div class="row">
+          <button id="board-action" class="primary" type="button" hidden></button>
           <button id="board-close" type="button">合上</button>
         </div>
       </div>
     </div>
 
-    <div id="postcard" class="sheet hidden">
+    <div id="postcard" class="sheet hidden" role="dialog" aria-modal="true" aria-label="旅途纪念">
       <div class="page wide">
         <img id="postcard-img" alt="明信片" />
-        <p class="tip">长按图片也可以保存</p>
+        <form id="letter-form" hidden>
+          <label>寄语<input id="message" maxlength="48" placeholder="写给想分享这片山色的人" /></label>
+          <label>落款<input id="signature" maxlength="12" placeholder="你的名字" /></label>
+          <button class="primary" type="submit">写好了</button>
+          <button id="letter-cancel" type="button">取消</button>
+        </form>
         <div class="row">
-          <button id="postcard-save" type="button" class="primary">保存 / 分享</button>
-          <button id="postcard-swap" type="button" hidden>换一张照片</button>
+          <button id="postcard-save" type="button" class="primary"><i data-symbol="ImageDown"></i>保存或分享</button>
+          <button id="postcard-write" type="button"><i data-symbol="NotebookPen"></i>写几句</button>
+          <button id="postcard-swap" type="button" hidden>换张照片</button>
           <button id="postcard-close" type="button">关闭</button>
+          <button id="back-start" type="button">回到开场</button>
         </div>
       </div>
     </div>
 
     <div id="start">
-      <div class="card">
-        <h1>雾凇黄山</h1>
-        <p class="sub">从天亮前的一线天出发，走到光明顶看日出</p>
-        <ul class="hints for-touch">
-          <li>点一下<b>「沿路前行」</b>会自己往前走，再点一下停下</li>
-          <li>手指在画面上滑动，看四周</li>
-          <li>想自己走，就拨动左下角的圆盘</li>
-        </ul>
-        <ul class="hints for-desktop">
-          <li><b>W A S D</b> 走路</li>
-          <li>移动鼠标看四周，<b>Esc</b> 放开鼠标</li>
-          <li>按一下<b>空格</b>会自己沿路往前走，再按一下停下</li>
-        </ul>
-        <p class="sub">每到一个景点，在小铺的柜台前盖一个章；到了山顶，带走一张明信片<br /><span class="when-roomy">右上角可以换天气、开关声音</span><span class="when-tight">点右上角的「⋯」可以换天气、开关声音</span></p>
-        <p class="turn-hint">把手机横过来拿，画面更宽<small>（转不过来的话，看看手机是不是锁了竖屏）</small></p>
+      <div class="opening">
+        <div class="frontispiece" aria-hidden="true">
+          <svg viewBox="0 0 126 34" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 30h22l7-6 4 2 13-13 4 6L64 3l5 9 4-2 10 14 5-4 10 9h22M31 30h33m13 0h13M42 26l13-1 4-6 4 2 3-7 6 10h7M17 21h11m65-6h18"/>
+            <circle cx="85" cy="9" r="5" fill="currentColor" stroke="none"/>
+          </svg>
+          <span>冬日山行</span>
+        </div>
+        <h1>雾凇黄山<span aria-hidden="true">冬游</span></h1>
+        <p>趁天还没亮，陪你上山等日出。</p>
         <button id="resume-btn" type="button" hidden>接着上次走</button>
         <button id="start-btn" type="button" disabled>正在准备山路…</button>
       </div>
+      <div class="trailhead">一线天 <span aria-hidden="true"></span> 光明顶 <small>约 15 分钟</small></div>
     </div>
 
     <script>
-      // 页面还没准备好就出了错（多半是浏览器太旧），在按钮上说一声，免得一直停在"正在准备"
-      window.addEventListener('error', function () {
-        var button = document.getElementById('start-btn');
-        if (button && button.disabled) button.textContent = '这个浏览器打不开，换一个试试';
-      });
+      // 页面还没准备好就出了错（多半是浏览器太旧或不支持 WebGL），在按钮上说一声，免得一直停在"正在准备"；
+      // 忽略浏览器扩展等外部脚本报出的错，免得误伤正常启动
+      (function () {
+        function failStart() {
+          window.__bootFailed = true;
+          var button = document.getElementById('start-btn');
+          if (button && button.disabled) button.textContent = '这个浏览器打不开，换一个试试';
+        }
+        function fromExtension(text) {
+          return typeof text === 'string' && /^(?:chrome|moz|safari-web)-extension:\/\//m.test(text);
+        }
+        window.addEventListener('error', function (e) {
+          if (e && e.filename && e.filename.indexOf(location.origin) !== 0) return;
+          failStart();
+        });
+        window.addEventListener('unhandledrejection', function (e) {
+          var r = e && e.reason;
+          if (r && fromExtension(r.stack)) return;
+          failStart();
+        });
+      })();
     </script>
   </body>
 </html>
