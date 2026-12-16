@@ -12,8 +12,8 @@
     <meta name="robots" content="noindex, nofollow" />
     <title>雾凇黄山</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%233d6c9e'/%3E%3Cpath d='M12 46 27 22l9 13 6-8 10 19Z' fill='%23fff'/%3E%3C/svg%3E" />
-    <script type="module" crossorigin src="./assets/index-BblzJTIV.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-ZxB35cYQ.css">
+    <script type="module" crossorigin src="./assets/index-CniC9uyY.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BrT7EV0H.css">
   </head>
   <body>
     <script>
@@ -34,7 +34,7 @@
 
     <div id="tools">
       <button id="weather-btn" type="button" title="切换天气（T）"><i data-symbol="CloudSun"></i><b id="weather-name">晴朗</b></button>
-      <button id="sound-btn" type="button" title="声音与画质" aria-expanded="false" aria-controls="sound-panel"><i data-symbol="SlidersHorizontal"></i><b>设置</b><span id="sound-state" hidden></span></button>
+      <button id="sound-btn" type="button" title="声音、画质与路人停步" aria-expanded="false" aria-controls="sound-panel"><i data-symbol="SlidersHorizontal"></i><b>设置</b><span id="sound-state" hidden></span></button>
       <!-- 只有手机上才有：屏幕小，「天气」「声音」平时收在这个「⋯」里，点一下才展开（见 style.css 最后几段） -->
       <button id="more-btn" type="button" aria-label="更多" aria-expanded="false"><i data-symbol="Ellipsis"></i></button>
       <button id="journal-btn" type="button" title="游览手账（J）"><i data-symbol="BookOpen"></i>手账<span id="journal-count"></span></button>
@@ -67,7 +67,15 @@
           <button type="button" data-quality="eco">省电</button>
         </div>
       </div>
+      <div class="line" id="encounter-settings">
+        <span>遇到路人</span>
+        <div class="chips">
+          <button type="button" data-meet="on" aria-pressed="true">两处停步</button>
+          <button type="button" data-meet="off" aria-pressed="false">不停步</button>
+        </div>
+      </div>
     </div>
+    <button type="button" id="greeting" hidden><i data-symbol="MessageCircle"></i><span></span></button>
     <div id="actions">
       <button id="stamp-btn" type="button" hidden>盖章</button>
       <button id="read-btn" type="button" hidden><small id="read-name"></small><b>介绍</b></button>
@@ -77,16 +85,60 @@
       <div class="finder-row">
         <button id="finder-exit" type="button" title="返回山路（Esc）"><i data-symbol="X"></i><span>返回</span></button>
         <button id="vista" type="button"><i data-symbol="Scan"></i><span></span></button>
-        <button id="clean" type="button" title="只看风景" aria-label="只看风景"><i data-symbol="Eye"></i></button>
+        <button type="button" id="portrait-aim" hidden><i data-symbol="Scan"></i>对准他</button>
+        <div class="finder-tools">
+          <button id="photo-options" type="button" aria-controls="photo-tray" aria-expanded="false" aria-label="色调、构图和月夜"><i data-symbol="SlidersHorizontal"></i><span>调节</span></button>
+          <button id="clean" type="button" title="只看风景" aria-label="只看风景"><i data-symbol="Eye"></i></button>
+        </div>
       </div>
-      <button id="moon" type="button" hidden aria-pressed="false"><i data-symbol="Moon"></i><span>看月夜</span></button>
-      <div id="filters" aria-label="照片色调">
-        <button type="button" data-filter="natural" aria-pressed="true">原色</button>
-        <button type="button" data-filter="cool">霜蓝</button>
-        <button type="button" data-filter="warm">暖阳</button>
-        <button type="button" data-filter="film">胶片</button>
+      <div id="photo-tray" hidden>
+        <div id="filters" role="group" aria-label="照片色调">
+          <button type="button" data-filter="natural" aria-pressed="true">原色</button>
+          <button type="button" data-filter="cool">霜蓝</button>
+          <button type="button" data-filter="warm">暖阳</button>
+          <button type="button" data-filter="film">胶片</button>
+        </div>
+        <div class="finder-tools">
+          <button id="grid-toggle" type="button" aria-pressed="false"><i data-symbol="Grid3x3"></i>九宫格</button>
+          <button id="moon" type="button" hidden aria-pressed="false"><i data-symbol="Moon"></i><span>看月夜</span></button>
+        </div>
       </div>
-      <button id="shutter" type="button" title="拍下这一刻（P）" aria-label="拍下这一刻"><i data-symbol="Camera"></i></button>
+      <div id="photo-grid" hidden aria-hidden="true"></div>
+      <div class="finder-foot">
+        <button id="last-photo" type="button" hidden aria-label="回看照片"><img alt="" /></button>
+        <button id="zoom" type="button" aria-label="切换焦距">1×</button>
+        <button id="shutter" type="button" title="拍下这一刻（P）" aria-label="拍下这一刻"><i data-symbol="Camera"></i></button>
+      </div>
+    </div>
+    <div id="photo-review" class="sheet hidden" role="dialog" aria-modal="true" aria-labelledby="review-name">
+      <div id="review-name"></div>
+      <div id="review-image"></div>
+      <div class="row">
+        <button type="button" id="review-prev" aria-label="上一张"><i data-symbol="ChevronLeft"></i></button>
+        <button type="button" id="review-close">继续拍</button>
+        <button type="button" id="show-portrait" class="primary" hidden>给他看看</button>
+        <button type="button" id="review-next" aria-label="下一张"><i data-symbol="ChevronRight"></i></button>
+      </div>
+    </div>
+    <canvas id="veil" aria-hidden="true" hidden></canvas>
+    <div id="story" role="group" aria-label="山中小景" hidden>
+      <div class="story-top">
+        <button id="story-exit" type="button">返回</button>
+        <span id="story-title"></span>
+        <button type="button" id="story-shot" aria-label="拍下这一刻"><i data-symbol="Camera"></i></button>
+      </div>
+      <div class="story-bottom">
+        <p id="story-note" role="status"></p>
+        <div id="story-actions"></div>
+      </div>
+    </div>
+    <div id="recording" hidden><span id="step-clock"></span><button id="step-end" type="button">收好脚步</button></div>
+    <div id="studio" class="sheet hidden" role="dialog" aria-modal="true" aria-labelledby="studio-title">
+      <div class="page">
+        <header><button id="studio-back" type="button">手账</button><h2 id="studio-title"></h2><button type="button" id="studio-close" aria-label="返回山路"><i data-symbol="X"></i></button></header>
+        <div id="studio-body"></div>
+        <div id="studio-actions" class="row"></div>
+      </div>
     </div>
     <div id="toast" role="status"></div>
     <div id="meter" hidden></div>
@@ -97,6 +149,7 @@
         <h2>黄山游览手账</h2>
         <div class="entries">
           <div id="seals"></div>
+          <button type="button" id="studio-open"><i data-symbol="NotebookPen"></i>山中拾趣 <span>沿途小景 · 寄给朋友</span></button>
           <div id="memories"></div>
           <div id="album" hidden></div>
         </div>
@@ -122,6 +175,7 @@
         <p id="board-quip" hidden></p>
         <div class="row">
           <button id="board-action" class="primary" type="button" hidden></button>
+          <button id="board-other" type="button" hidden></button>
           <button id="board-close" type="button">合上</button>
         </div>
       </div>
